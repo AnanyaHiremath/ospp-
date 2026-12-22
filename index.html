@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Working Set Model and Thrashing Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#landing" class="brand" aria-label="Working Set Simulator Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="4" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="13" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 16.5h7M17.5 13v7"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Working Set Simulator</strong>
+          <small>OS Memory Management Lab</small>
+        </span>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Main sections">
+        <a href="#landing" class="nav-link">Overview</a>
+        <a href="#learn" class="nav-link">Learn</a>
+        <a href="#configure" class="nav-link">Configure</a>
+        <a href="#simulator" class="nav-link">Simulator</a>
+        <a href="#results" class="nav-link">Results</a>
+      </nav>
+
+      <div class="header-status">
+        <span id="nav-status-pill" class="status-pill status-idle">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         SECTION 1: LANDING PAGE
+         ========================================================= -->
+    <section id="landing" class="section hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow-badge">Operating Systems Interactive Lab</span>
+            <h1>Working Set Model and Thrashing Simulator</h1>
+            <p class="hero-subtitle">Understanding Memory Management Through Interactive Simulation</p>
+            <p class="hero-description">
+              Explore how an operating system tracks a process's active page locality using Denning's
+              Working Set Window (&Delta;), manages limited physical RAM frames with FIFO replacement,
+              and detects when excessive memory demand triggers pressure or potential thrashing.
+            </p>
+            <div class="hero-actions">
+              <a href="#learn" id="btn-start-learning" class="btn btn-primary btn-lg">Start Learning</a>
+              <a href="#configure" id="btn-jump-simulator" class="btn btn-secondary btn-lg">Jump to Simulator</a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-illustration-card">
+              <img
+                src="assets/images/hero-memory.svg"
+                alt="Diagram illustrating a page reference stream, sliding working set window delta, and physical memory frames with FIFO replacement"
+                width="640"
+                height="460"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Three-Step Overview -->
+        <div class="overview-steps" aria-label="Three-step workflow">
+          <article class="overview-step-card">
+            <span class="step-badge">1</span>
+            <div>
+              <h3>Learn the concept</h3>
+              <p>Review pages, working sets, page faults, and thrashing through concise visual cards.</p>
+            </div>
+          </article>
+          <article class="overview-step-card">
+            <span class="step-badge">2</span>
+            <div>
+              <h3>Configure the memory</h3>
+              <p>Choose FIFO, LRU, or Optimal replacement, page references, frames, window (&Delta;), and threshold.</p>
+            </div>
+          </article>
+          <article class="overview-step-card">
+            <span class="step-badge">3</span>
+            <div>
+              <h3>Run the simulation</h3>
+              <p>Step forward, backward, or auto-play while observing frame states and thrashing warnings.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: LEARN THE CONCEPT
+         ========================================================= -->
+    <section id="learn" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">Interactive Concept Guide</span>
+          <h2>Learn the Concept</h2>
+          <p>Step through the four core virtual memory ideas before running your simulation.</p>
+        </div>
+
+        <!-- Topic Selector Tabs -->
+        <div class="tutorial-tabs" role="tablist" aria-label="Concept tutorial topics">
+          <button type="button" class="tutorial-tab is-active" data-tutorial-tab="0" role="tab" aria-selected="true">
+            A. What is a page?
+          </button>
+          <button type="button" class="tutorial-tab" data-tutorial-tab="1" role="tab" aria-selected="false">
+            B. Working Set Model
+          </button>
+          <button type="button" class="tutorial-tab" data-tutorial-tab="2" role="tab" aria-selected="false">
+            C. Page Faults
+          </button>
+          <button type="button" class="tutorial-tab" data-tutorial-tab="3" role="tab" aria-selected="false">
+            D. Thrashing
+          </button>
+        </div>
+
+        <!-- Tutorial Cards Container -->
+        <div class="card tutorial-stage">
+          <!-- Card A: What is a page? -->
+          <article class="tutorial-slide is-active" data-tutorial-slide="0">
+            <div class="tutorial-slide-grid">
+              <div class="tutorial-text">
+                <span class="concept-tag">Concept A</span>
+                <h3>What is a Page?</h3>
+                <p class="lead-text">
+                  An operating system divides a program's logical memory into fixed-size blocks called
+                  <strong>pages</strong>, and divides physical RAM into matching-size slots called
+                  <strong>frames</strong>.
+                </p>
+                <ul class="concept-bullets">
+                  <li>Only the active pages needed right now must sit inside physical frames.</li>
+                  <li>Pages do not need to sit next to each other in RAM &mdash; any free frame can hold any page.</li>
+                  <li>A <strong>page reference string</strong> (e.g., <code>1, 2, 3, 2</code>) records the order a process accesses pages.</li>
+                </ul>
+              </div>
+              <div class="tutorial-diagram" aria-label="Logical pages mapped into physical frames diagram">
+                <div class="mini-diagram-title">Logical Pages &rarr; Physical Memory Frames</div>
+                <div class="mapping-diagram">
+                  <div class="diagram-col">
+                    <span class="diagram-col-label">Process Pages</span>
+                    <div class="mini-box box-violet">Page 0</div>
+                    <div class="mini-box box-violet">Page 1</div>
+                    <div class="mini-box box-muted">Page 2</div>
+                    <div class="mini-box box-violet">Page 3</div>
+                  </div>
+                  <div class="diagram-arrows" aria-hidden="true">
+                    <span>&rarr;</span>
+                    <span>&rarr;</span>
+                    <span class="arrow-dim">&times;</span>
+                    <span>&rarr;</span>
+                  </div>
+                  <div class="diagram-col">
+                    <span class="diagram-col-label">Physical RAM (3 Frames)</span>
+                    <div class="mini-box box-green">Frame 1: Page 0</div>
+                    <div class="mini-box box-green">Frame 2: Page 3</div>
+                    <div class="mini-box box-green">Frame 3: Page 1</div>
+                  </div>
+                </div>
+                <p class="diagram-caption">Example: 3 physical frames hold Pages 0, 3, and 1 while Page 2 stays on disk.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card B: What is the Working Set Model? -->
+          <article class="tutorial-slide" data-tutorial-slide="1" hidden>
+            <div class="tutorial-slide-grid">
+              <div class="tutorial-text">
+                <span class="concept-tag">Concept B</span>
+                <h3>What is the Working Set Model?</h3>
+                <p class="lead-text">
+                  The <strong>Working Set</strong> <code>W(t, &Delta;)</code> is the collection of
+                  <strong>distinct pages</strong> referenced by a process during the most recent
+                  <strong>&Delta;</strong> page references up to time <code>t</code>.
+                </p>
+                <div class="formula-box">
+                  <code>W(t, &Delta;) = distinct pages in [max(1, t - &Delta; + 1) .. t]</code>
+                  <span>Working Set Size: <strong>WSS(t) = |W(t, &Delta;)|</strong></span>
+                </div>
+                <ul class="concept-bullets">
+                  <li>Based on <em>locality of reference</em>: programs reuse a cluster of pages over short periods.</li>
+                  <li>Repeated hits on the same page inside the window count only <strong>once</strong> toward WSS.</li>
+                </ul>
+              </div>
+              <div class="tutorial-diagram" aria-label="Working set window example diagram">
+                <div class="mini-diagram-title">Example with Window Size &Delta; = 4 at Step t = 5</div>
+                <div class="ws-demo-tape">
+                  <span class="demo-chip is-outside">1</span>
+                  <div class="demo-window-group">
+                    <span class="demo-window-label">&Delta; = 4 Window</span>
+                    <span class="demo-chip is-inside">2</span>
+                    <span class="demo-chip is-inside">3</span>
+                    <span class="demo-chip is-inside">2</span>
+                    <span class="demo-chip is-current">4</span>
+                  </div>
+                </div>
+                <div class="ws-demo-result">
+                  <div>
+                    <small>Window References</small>
+                    <strong>[2, 3, 2, 4]</strong>
+                  </div>
+                  <div>
+                    <small>Working Set W(5, 4)</small>
+                    <strong>{2, 3, 4}</strong>
+                  </div>
+                  <div>
+                    <small>Working Set Size</small>
+                    <strong class="accent-violet">WSS = 3</strong>
+                  </div>
+                </div>
+                <p class="diagram-caption">Page 2 appears twice in the window, so the distinct Working Set has 3 pages.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card C: What is a page fault? -->
+          <article class="tutorial-slide" data-tutorial-slide="2" hidden>
+            <div class="tutorial-slide-grid">
+              <div class="tutorial-text">
+                <span class="concept-tag">Concept C</span>
+                <h3>What is a Page Fault?</h3>
+                <p class="lead-text">
+                  A <strong>page fault</strong> happens when a process accesses a page that is not
+                  currently loaded in any physical memory frame.
+                </p>
+                <ul class="concept-bullets">
+                  <li><strong>Page Hit:</strong> Page is already in RAM &mdash; immediate access, no disk transfer needed.</li>
+                  <li><strong>Page Fault (Free Frame):</strong> OS loads the missing page into an empty frame.</li>
+                  <li><strong>Page Fault (Full RAM):</strong> The OS evicts a page using the chosen policy (<strong>FIFO</strong>, <strong>LRU</strong>, or <strong>Optimal</strong>).</li>
+                </ul>
+              </div>
+              <div class="tutorial-diagram" aria-label="Page hit versus page fault diagram">
+                <div class="mini-diagram-title">Page Hit vs. Page Fault</div>
+                <div class="hit-fault-compare">
+                  <div class="compare-card compare-hit">
+                    <span class="mini-pill pill-green">PAGE HIT</span>
+                    <p>Access <strong>Page 2</strong> while frames hold <code>[1, 2, 3]</code></p>
+                    <small>Page 2 is already resident &rarr; Hit! No frame needs replacement.</small>
+                  </div>
+                  <div class="compare-card compare-fault">
+                    <span class="mini-pill pill-red">PAGE FAULT</span>
+                    <p>Access <strong>Page 4</strong> while frames hold <code>[1, 2, 3]</code></p>
+                    <small>Page 4 missing &rarr; Evicts victim (FIFO oldest, LRU least used, or Optimal farthest) &rarr; Loads Page 4.</small>
+                  </div>
+                </div>
+                <p class="diagram-caption">Replacement policy manages physical frame slots independently of the Working Set window.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card D: What is thrashing? -->
+          <article class="tutorial-slide" data-tutorial-slide="3" hidden>
+            <div class="tutorial-slide-grid">
+              <div class="tutorial-text">
+                <span class="concept-tag">Concept D</span>
+                <h3>What is Thrashing?</h3>
+                <p class="lead-text">
+                  <strong>Thrashing</strong> occurs when a system spends more time swapping pages in
+                  and out due to constant page faults than doing useful computation.
+                </p>
+                <ul class="concept-bullets">
+                  <li><strong>Normal:</strong> <code>WSS(t) &le; Available Frames</code> &mdash; active pages fit comfortably.</li>
+                  <li><strong>Memory Pressure:</strong> <code>WSS(t) &gt; Available Frames</code> &mdash; not all active pages can stay in RAM together.</li>
+                  <li><strong>Potential Thrashing:</strong> Pressure persists for consecutive references (&ge; threshold), causing heavy faults.</li>
+                </ul>
+              </div>
+              <div class="tutorial-diagram" aria-label="Memory demand vs available frames thrashing diagram">
+                <div class="mini-diagram-title">Educational Thrashing Heuristic</div>
+                <div class="thrash-meter-demo">
+                  <div class="meter-row">
+                    <span>Available RAM Frames (F)</span>
+                    <strong>2 Frames</strong>
+                  </div>
+                  <div class="meter-bar-track">
+                    <div class="meter-bar-fill fill-green" style="width: 50%"></div>
+                  </div>
+                  <div class="meter-row">
+                    <span>Working Set Demand (WSS)</span>
+                    <strong class="text-red">4 Distinct Pages</strong>
+                  </div>
+                  <div class="meter-bar-track">
+                    <div class="meter-bar-fill fill-red" style="width: 100%"></div>
+                  </div>
+                </div>
+                <div class="thrash-alert-chip">
+                  When <strong>WSS &gt; F</strong> persists for 3+ consecutive steps &rarr; Potential Thrashing Warning
+                </div>
+                <p class="diagram-caption">Note: This is a transparent classroom heuristic to illustrate demand overflow, not an exact OS kernel detector.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tutorial Navigation Controls -->
+          <div class="tutorial-footer">
+            <button type="button" id="btn-tutorial-prev" class="btn btn-secondary" disabled>&larr; Previous</button>
+            <div class="tutorial-progress">
+              <span id="tutorial-step-label">Concept 1 of 4</span>
+              <div class="tutorial-dots" aria-hidden="true">
+                <span class="dot is-active" data-dot="0"></span>
+                <span class="dot" data-dot="1"></span>
+                <span class="dot" data-dot="2"></span>
+                <span class="dot" data-dot="3"></span>
+              </div>
+            </div>
+            <button type="button" id="btn-tutorial-next" class="btn btn-primary">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: CONFIGURE THE SIMULATION
+         ========================================================= -->
+    <section id="configure" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">Simulation Parameters</span>
+          <h2>Configure the Simulation</h2>
+          <p>Enter your own page reference sequence or load one of the quick presets below.</p>
+        </div>
+
+        <div class="card config-card">
+          <!-- Quick Test Presets -->
+          <div class="presets-bar">
+            <span class="presets-label">Quick Test Presets:</span>
+            <div class="presets-group" role="group" aria-label="Quick test presets">
+              <button type="button" class="btn btn-preset" data-preset="normal">Normal Memory Demand</button>
+              <button type="button" class="btn btn-preset" data-preset="changing">Changing Working Set</button>
+              <button type="button" class="btn btn-preset" data-preset="thrashing">Thrashing</button>
+            </div>
+          </div>
+
+          <form id="config-form" novalidate>
+            <div class="config-grid">
+              <!-- 1. Page Reference String -->
+              <div class="form-group form-group-full">
+                <label for="input-references">
+                  Page Reference String
+                  <span class="label-hint">Comma-separated non-negative integers (max 50 references)</span>
+                </label>
+                <input
+                  type="text"
+                  id="input-references"
+                  name="references"
+                  value="1, 2, 3, 2, 4, 1, 5, 2, 3, 4"
+                  placeholder="e.g. 1, 2, 3, 2, 4, 1, 5, 2, 3, 4"
+                  autocomplete="off"
+                />
+                <small class="field-help">Example: <code>1, 2, 3, 2, 4, 1, 5, 2, 3, 4</code></small>
+              </div>
+
+              <!-- 2. Number of Memory Frames -->
+              <div class="form-group">
+                <label for="input-frames">
+                  Number of Memory Frames (F)
+                  <span class="label-hint">Positive integer (1&ndash;12)</span>
+                </label>
+                <input
+                  type="number"
+                  id="input-frames"
+                  name="frames"
+                  value="3"
+                  min="1"
+                  max="12"
+                  step="1"
+                />
+                <small class="field-help">Physical RAM frame slots available to the process.</small>
+              </div>
+
+              <!-- 3. Working Set Window Size -->
+              <div class="form-group">
+                <label for="input-window">
+                  Working Set Window Size (&Delta;)
+                  <span class="label-hint">Positive integer (1&ndash;20)</span>
+                </label>
+                <input
+                  type="number"
+                  id="input-window"
+                  name="windowSize"
+                  value="4"
+                  min="1"
+                  max="20"
+                  step="1"
+                />
+                <small class="field-help">Number of recent references included in W(t, &Delta;).</small>
+              </div>
+
+              <!-- 4. Thrashing Persistence Threshold -->
+              <div class="form-group">
+                <label for="input-threshold">
+                  Thrashing Persistence Threshold (K)
+                  <span class="label-hint">Default: 3 consecutive steps</span>
+                </label>
+                <input
+                  type="number"
+                  id="input-threshold"
+                  name="threshold"
+                  value="3"
+                  min="1"
+                  max="20"
+                  step="1"
+                />
+                <small class="field-help">Consecutive steps with WSS &gt; Frames before flagging potential thrashing.</small>
+              </div>
+
+              <!-- 5. Page Replacement Algorithm -->
+              <div class="form-group form-group-full">
+                <span class="group-label-text">
+                  Page Replacement Algorithm
+                  <span class="label-hint">Select how physical memory frames replace pages on a page fault</span>
+                </span>
+                <div class="policy-selector-grid" role="radiogroup" aria-label="Page replacement algorithm">
+                  <label class="policy-option" for="policy-fifo">
+                    <input type="radio" id="policy-fifo" name="policy" value="fifo" checked />
+                    <span class="policy-option-content">
+                      <strong>FIFO</strong>
+                      <small>First-In, First-Out &mdash; evicts the oldest loaded page in memory.</small>
+                    </span>
+                  </label>
+                  <label class="policy-option" for="policy-lru">
+                    <input type="radio" id="policy-lru" name="policy" value="lru" />
+                    <span class="policy-option-content">
+                      <strong>LRU</strong>
+                      <small>Least Recently Used &mdash; evicts the page unused for the longest time.</small>
+                    </span>
+                  </label>
+                  <label class="policy-option" for="policy-optimal">
+                    <input type="radio" id="policy-optimal" name="policy" value="optimal" />
+                    <span class="policy-option-content">
+                      <strong>Optimal</strong>
+                      <small>Belady's Algorithm &mdash; evicts the page not needed for the longest future time.</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation Error Container -->
+            <div id="config-error" class="alert-box alert-error" role="alert" hidden></div>
+
+            <!-- Form Action Buttons -->
+            <div class="config-actions">
+              <button type="submit" id="btn-run-sim" class="btn btn-primary btn-lg">Run Simulation</button>
+              <button type="button" id="btn-load-example" class="btn btn-secondary">Load Example</button>
+              <button type="button" id="btn-config-reset" class="btn btn-ghost">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: INTERACTIVE SIMULATION DASHBOARD
+         ========================================================= -->
+    <section id="simulator" class="section">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div>
+            <span class="section-kicker">Step-by-Step Execution</span>
+            <h2>Interactive Simulation Dashboard</h2>
+            <p>Observe how pages enter physical frames, how the working set shifts, and when memory pressure builds.</p>
+          </div>
+          <div id="sim-config-badges" class="config-badges" aria-label="Active simulation parameters">
+            <span class="meta-pill">Algorithm: <strong>FIFO</strong></span>
+            <span class="meta-pill">Frames: <strong>3</strong></span>
+            <span class="meta-pill">Window &Delta;: <strong>4</strong></span>
+            <span class="meta-pill">Threshold: <strong>3</strong></span>
+          </div>
+        </div>
+
+        <!-- Controls + Progress Bar -->
+        <div class="card controls-card">
+          <div class="controls-row">
+            <div class="controls-buttons" role="group" aria-label="Simulation playback controls">
+              <button type="button" id="btn-prev-step" class="btn btn-secondary" disabled>&larr; Previous Step</button>
+              <button type="button" id="btn-next-step" class="btn btn-primary">Next Step &rarr;</button>
+              <button type="button" id="btn-auto-play" class="btn btn-accent">Auto Play</button>
+              <button type="button" id="btn-pause" class="btn btn-warning" disabled>Pause</button>
+              <button type="button" id="btn-sim-reset" class="btn btn-ghost">Reset</button>
+            </div>
+
+            <div class="speed-control">
+              <label for="select-play-speed">Auto Delay:</label>
+              <select id="select-play-speed">
+                <option value="1300">Slow (1.3s)</option>
+                <option value="800" selected>Normal (0.8s)</option>
+                <option value="400">Fast (0.4s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="progress-wrapper">
+            <div class="progress-meta">
+              <span id="sim-step-label">Step 0 of 10</span>
+              <span id="sim-progress-pct">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sim-progress-bar">
+              <div class="progress-fill" id="sim-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- A. Page Reference Sequence -->
+        <div class="card sequence-card">
+          <div class="panel-header">
+            <div>
+              <h3>A. Page Reference Sequence</h3>
+              <p class="panel-subtitle">Highlighted border marks pages inside the current &Delta; working-set window.</p>
+            </div>
+            <div class="sequence-legend" aria-label="Sequence color legend">
+              <span class="legend-item"><span class="legend-dot dot-hit"></span>Hit</span>
+              <span class="legend-item"><span class="legend-dot dot-fault"></span>Fault</span>
+              <span class="legend-item"><span class="legend-dot dot-current"></span>Current</span>
+              <span class="legend-item"><span class="legend-dot dot-window"></span>&Delta; Window</span>
+            </div>
+          </div>
+
+          <div id="reference-sequence-track" class="sequence-track" aria-live="polite"></div>
+        </div>
+
+        <!-- Live Step Narration -->
+        <div id="step-narration" class="narration-banner" role="status" aria-live="polite">
+          Click <strong>Next Step</strong> or <strong>Auto Play</strong> to start executing page references.
+        </div>
+
+        <!-- Main Two-Column Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- B. Memory Frame Visualization -->
+          <div class="card frames-panel">
+            <div class="panel-header">
+              <div>
+                <h3>B. Memory Frame Visualization</h3>
+                <p id="frames-policy-subtitle" class="panel-subtitle">FIFO replacement evicts the oldest loaded page when all frames are full.</p>
+              </div>
+              <span id="dashboard-policy-tag" class="policy-tag">Policy: FIFO</span>
+            </div>
+
+            <div id="frames-grid" class="frames-grid"></div>
+          </div>
+
+          <!-- Right Column: C. Working Set + D. Counters -->
+          <div class="dashboard-side">
+            <!-- C. Working Set Visualization -->
+            <div class="card ws-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>C. Working Set Visualization</h3>
+                  <p class="panel-subtitle">Distinct pages referenced in the latest &Delta; accesses.</p>
+                </div>
+                <span id="ws-pressure-badge" class="condition-badge badge-normal">Normal Demand</span>
+              </div>
+
+              <div class="ws-metrics-block">
+                <div class="ws-row">
+                  <span class="ws-label">Current Window (&Delta;):</span>
+                  <span id="ws-window-slice" class="ws-mono-value">[ &mdash; ]</span>
+                </div>
+                <div class="ws-row">
+                  <span class="ws-label">Working Set W(t, &Delta;):</span>
+                  <div id="ws-distinct-pills" class="ws-pills">
+                    <span class="empty-pill">{ &empty; }</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ws-capacity-box">
+                <div class="ws-capacity-header">
+                  <span>Demand vs. Capacity</span>
+                  <strong id="ws-capacity-text">WSS: 0 / 3 Frames</strong>
+                </div>
+                <div class="capacity-track">
+                  <div id="ws-capacity-fill" class="capacity-fill fill-green" style="width: 0%"></div>
+                </div>
+                <div class="ws-streak-row">
+                  <span>Consecutive Pressure Streak:</span>
+                  <strong id="ws-streak-text">0 / 3</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- D. Page Fault Counter -->
+            <div class="card stats-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>D. Page Fault Counter</h3>
+                  <p class="panel-subtitle">Live memory access performance metrics.</p>
+                </div>
+              </div>
+
+              <div class="counters-grid">
+                <div class="counter-tile">
+                  <span class="counter-label">Processed</span>
+                  <strong id="stat-processed" class="counter-value">0 / 10</strong>
+                </div>
+                <div class="counter-tile tile-fault">
+                  <span class="counter-label">Page Faults</span>
+                  <strong id="stat-faults" class="counter-value">0</strong>
+                </div>
+                <div class="counter-tile tile-hit">
+                  <span class="counter-label">Page Hits</span>
+                  <strong id="stat-hits" class="counter-value">0</strong>
+                </div>
+                <div class="counter-tile tile-rate">
+                  <span class="counter-label">Page Fault Rate</span>
+                  <strong id="stat-fault-rate" class="counter-value">0.0%</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: RESULTS AND ANALYSIS
+         ========================================================= -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">Post-Execution Report</span>
+          <h2>Results and Analysis</h2>
+          <p>Summary statistics, working-set demand versus capacity chart, and memory pressure diagnosis.</p>
+        </div>
+
+        <!-- Shown before simulation finishes -->
+        <div id="results-pending-banner" class="card pending-results-card">
+          <div class="pending-icon" aria-hidden="true">&#9203;</div>
+          <h3>Simulation Not Completed Yet</h3>
+          <p>
+            Execute every page reference in the <strong>Interactive Simulation Dashboard</strong> above
+            using <em>Next Step</em> or <em>Auto Play</em> to unlock the final analysis and status verdict.
+          </p>
+          <a href="#simulator" class="btn btn-primary">Return to Dashboard</a>
+        </div>
+
+        <!-- Revealed upon simulation completion -->
+        <div id="results-content" hidden>
+          <!-- Final Status Banner -->
+          <div id="final-status-banner" class="card final-status-card status-green">
+            <div class="final-status-header">
+              <span id="final-status-dot" class="status-indicator-dot" aria-hidden="true"></span>
+              <div>
+                <span id="final-status-pill" class="final-status-pill">GREEN &bull; NORMAL</span>
+                <h3 id="final-status-title">Memory demand is within available frame capacity.</h3>
+              </div>
+            </div>
+            <p id="final-status-reason" class="final-reason"></p>
+            <div class="final-conclusion-box">
+              <strong>Conclusion:</strong>
+              <span id="final-conclusion-text"></span>
+            </div>
+          </div>
+
+          <!-- 8 Required Summary Metrics -->
+          <div class="results-metrics-grid">
+            <div class="card result-metric-card">
+              <span class="result-label">1. Total Page References</span>
+              <strong id="res-total-refs" class="result-value">0</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">2. Total Page Faults</span>
+              <strong id="res-total-faults" class="result-value text-red">0</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">3. Total Page Hits</span>
+              <strong id="res-total-hits" class="result-value text-green">0</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">4. Page Fault Rate</span>
+              <strong id="res-fault-rate" class="result-value">0.0%</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">5. Final Working Set</span>
+              <strong id="res-final-ws" class="result-value result-mono">{ &empty; }</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">6. Max Working-Set Size</span>
+              <strong id="res-max-wss" class="result-value">0</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">7. Steps Where WSS &gt; Frames</span>
+              <strong id="res-pressure-count" class="result-value">0</strong>
+            </div>
+            <div class="card result-metric-card">
+              <span class="result-label">8. Pressure / Thrashing Status</span>
+              <strong id="res-status-summary" class="result-value">Normal</strong>
+            </div>
+          </div>
+
+          <!-- Educational Disclaimer -->
+          <div class="alert-box alert-info">
+            <strong>Educational Model Note:</strong> This simulator uses a transparent educational heuristic
+            (<code>WSS(t) &gt; Available Frames</code> persisting for consecutive steps) to show when the
+            current working set exceeds available memory. It demonstrates memory pressure rather than
+            claiming to replicate a full production operating system kernel's thrashing detector.
+          </div>
+
+          <!-- WSS vs Available Frames Inline SVG Chart -->
+          <div class="card chart-card">
+            <div class="panel-header">
+              <div>
+                <h3>Working-Set Size (WSS) vs. Available Frames</h3>
+                <p class="panel-subtitle">Steps above the dashed horizontal frame capacity line indicate memory pressure.</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot dot-violet"></span>WSS(t)</span>
+                <span class="legend-item"><span class="legend-line"></span>Available Frames</span>
+                <span class="legend-item"><span class="legend-dot dot-fault"></span>Fault Step</span>
+              </div>
+            </div>
+            <div id="wss-chart-container" class="chart-container"></div>
+          </div>
+
+          <!-- Step-by-Step Verification Trace Table -->
+          <div class="card trace-card">
+            <div class="panel-header">
+              <div>
+                <h3>Step-by-Step Execution Trace</h3>
+                <p id="trace-table-subtitle" class="panel-subtitle">Complete log of working-set calculations, FIFO frame contents, hits/faults, and memory status.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="trace-table">
+                <thead>
+                  <tr>
+                    <th>Step (t)</th>
+                    <th>Page</th>
+                    <th>Window (&Delta;)</th>
+                    <th>Working Set W(t, &Delta;)</th>
+                    <th>WSS</th>
+                    <th>Frames After Step</th>
+                    <th>Result</th>
+                    <th>Memory Status</th>
+                  </tr>
+                </thead>
+                <tbody id="trace-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Interactive Working Set Model and Thrashing Detection Simulator &bull; Operating Systems Educational Project</p>
+      <a href="#landing" class="footer-top-link">Back to Top &uarr;</a>
+    </div>
+  </footer>
+</body>
+</html>

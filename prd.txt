@@ -1,0 +1,530 @@
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+# Interactive Working Set Model and Thrashing Detection Simulator
+
+**Project Type:** Operating Systems Educational Simulation  
+**Platform:** Web Application  
+**Development Environment:** Windows  
+**Technology Stack:** HTML, CSS, JavaScript  
+**Target Users:** Students learning Operating Systems concepts
+
+---
+
+## 1. PROJECT OVERVIEW
+
+The Interactive Working Set Model and Thrashing Detection Simulator is a web-based educational application designed to demonstrate how an operating system manages memory pages allocated to a process.
+
+The application will simulate how a process accesses pages, how the Working Set Model identifies recently used pages, how page faults occur, and how insufficient memory can lead to memory pressure and possible thrashing.
+
+The application will provide an interactive interface where users can enter a page reference string, configure the number of available memory frames and select a working-set window size. Users can then execute the simulation step by step and observe the changes in memory.
+
+The primary goal is to make memory management concepts easy to understand through visual representation and interactive execution.
+
+## 2. PROJECT OBJECTIVES
+
+1. Demonstrate the Working Set Model used in operating systems.
+2. Allow users to enter custom page reference strings.
+3. Visualize page references and memory-frame allocation.
+4. Calculate the working set dynamically.
+5. Track page faults during execution.
+6. Demonstrate memory pressure and possible thrashing.
+7. Provide step-by-step execution and final results.
+8. Help students understand memory management through an interactive interface.
+
+## 3. TARGET TECHNOLOGIES
+
+Use only the following technologies:
+
+- **HTML5:** Structure of the application.
+- **CSS3:** Styling, layouts, animations and responsive design.
+- **Vanilla JavaScript:** Working Set Model calculations, simulation logic and UI interactions.
+
+Do not use React, Angular, Vue, Node.js, databases, backend services or unnecessary frameworks.
+
+The application must run locally in a web browser on Windows.
+
+## 4. APPLICATION STRUCTURE
+
+The application should contain five main sections.
+
+### Section 1: Landing Page
+
+Display:
+- Project title: Working Set Model and Thrashing Simulator.
+- Subtitle: Understanding Memory Management Through Interactive Simulation.
+- A short introduction.
+- A visually attractive memory-management illustration.
+- A prominent "Start Learning" button.
+- A "Jump to Simulator" option.
+- A simple three-step overview:
+  1. Learn the concept.
+  2. Configure the memory.
+  3. Run the simulation.
+
+### Section 2: Learn the Concept
+
+Provide a short interactive tutorial explaining:
+
+**A. What is a page?**
+
+Explain that a process is divided into fixed-size pages and these pages are loaded into physical memory frames.
+
+**B. What is the Working Set Model?**
+
+The working set is the collection of distinct pages referenced by a process during a recent window of page references.
+
+**C. What is a page fault?**
+
+A page fault occurs when a process accesses a page that is not currently present in physical memory.
+
+**D. What is thrashing?**
+
+Thrashing occurs when a system spends excessive time handling page faults and transferring pages rather than executing processes.
+
+Use simple diagrams, cards and examples instead of long paragraphs.
+
+Include a Next button to navigate through the tutorial.
+
+### Section 3: Configure the Simulation
+
+Create a configuration panel with the following inputs:
+
+**1. Page Reference String**
+
+- Allow users to enter comma-separated page numbers.
+- Example: 1, 2, 3, 2, 4, 1, 5, 2, 3, 4.
+- Validate the input.
+- Reject empty or invalid values.
+
+**2. Number of Memory Frames**
+
+- Allow users to specify the number of available physical memory frames.
+- Default value: 3.
+- Accept positive integers only.
+
+**3. Working Set Window Size (Δ)**
+
+- Allow users to specify the working-set window size.
+- Default value: 4.
+- Accept positive integers only.
+
+**4. Buttons**
+
+- Run Simulation
+- Load Example
+- Reset
+
+Provide a sample configuration that users can load with one click.
+
+### Section 4: Interactive Simulation Dashboard
+
+This is the most important section of the application.
+
+Display the following components:
+
+**A. Page Reference Sequence**
+
+Show all page references in a horizontal sequence.
+
+Highlight:
+- Previously processed pages.
+- Current page being accessed.
+- Upcoming pages.
+
+**B. Memory Frame Visualization**
+
+Display the available memory frames as individual cards or slots.
+
+Each frame should show:
+- Frame number.
+- Currently stored page.
+- Whether the page was newly loaded or already present.
+
+Update the visualization after every execution step.
+
+**C. Working Set Visualization**
+
+Display the current working set based on the most recent Δ references, including the current reference.
+
+Show:
+- Pages included in the current window.
+- Distinct pages in the working set.
+- Current working-set size.
+
+**D. Page Fault Counter**
+
+Display:
+- Total references processed.
+- Total page faults.
+- Total successful page hits.
+- Page fault rate.
+
+**E. Execution Controls**
+
+Provide the following buttons:
+
+- Next Step: Execute one page reference.
+- Auto Play: Automatically execute the remaining references.
+- Pause: Stop automatic execution.
+- Reset: Restart the simulation.
+- Previous Step: Return to the preceding step if practical.
+
+Auto Play should use a short animation delay so users can observe the execution.
+
+### Section 5: Results and Analysis
+
+After completing the simulation, display:
+
+1. Total page references.
+2. Total page faults.
+3. Total page hits.
+4. Page fault rate.
+5. Final working set.
+6. Maximum working-set size observed.
+7. Number of references where working-set demand exceeded available frames.
+8. Memory pressure and possible thrashing status.
+
+Display a final status indicator:
+
+- Green: Memory demand is within available frame capacity.
+- Yellow: Memory pressure detected.
+- Red: Potential thrashing condition detected.
+
+Clearly explain why the particular status was generated.
+
+Also include a short conclusion explaining what happened during the simulation.
+
+---
+
+## 5. CORE ALGORITHM AND SIMULATION LOGIC
+
+The application must implement the actual Working Set Model calculations using JavaScript.
+
+### A. Working Set Calculation
+
+Let:
+
+- Δ = Working-set window size.
+- t = Current page reference position.
+- W(t, Δ) = Working set at time t.
+
+The working set contains all distinct pages referenced in the most recent Δ references, including the current reference.
+
+Mathematically:
+
+W(t, Δ) = {pages referenced between max(1, t - Δ + 1) and t}
+
+Working-set size:
+
+WSS(t) = |W(t, Δ)|
+
+At each step:
+
+1. Read the current page reference.
+2. Identify the most recent Δ references.
+3. Find the distinct pages in that window.
+4. Calculate the working-set size.
+5. Display the working set.
+6. Update the memory visualization.
+
+### B. Page Fault Tracking
+
+At each page reference:
+
+1. Check whether the requested page is already present in memory.
+2. If present, record a page hit.
+3. If absent, record a page fault.
+4. If a free frame exists, load the page into it.
+5. If no free frame exists, replace a page using a clearly documented replacement policy.
+
+Use FIFO (First-In, First-Out) as the simple page replacement policy for this educational simulation.
+
+Keep page replacement and working-set calculations separate. The working set identifies recent page demand; FIFO manages the limited frame slots in this simplified simulation.
+
+### C. Thrashing and Memory Pressure Detection
+
+Use a transparent educational heuristic rather than claiming to reproduce the exact thrashing detector of a real operating system.
+
+At every reference:
+
+1. Calculate the working-set size.
+2. Compare it with the number of available frames.
+3. If working-set size exceeds available frames, mark memory pressure.
+4. Track consecutive references where this condition occurs.
+5. If the condition persists for a configurable number of consecutive references, display a potential thrashing warning.
+
+Suggested initial threshold: 3 consecutive references.
+
+The interface must distinguish:
+- Normal memory demand.
+- Memory pressure.
+- Potential thrashing.
+
+Explain that this is an educational approximation. A working-set size greater than the available frame count indicates that the complete current working set cannot fit in memory; it does not by itself prove actual system-wide thrashing.
+
+### D. Page Fault Rate
+
+Page Fault Rate = (Total Page Faults / Total Page References Processed) × 100
+
+Display the result as a percentage.
+
+---
+
+## 6. SYSTEM ARCHITECTURE
+
+Use a simple client-side architecture with three main layers.
+
+**Presentation Layer**
+- HTML pages and sections.
+- CSS layouts and visualizations.
+- Input fields and execution controls.
+- Dashboard and results.
+
+**Simulation Logic Layer**
+- Input validation.
+- Page reference processing.
+- Working-set calculation.
+- FIFO page replacement.
+- Page fault and page hit tracking.
+- Memory pressure and thrashing detection.
+
+**Data Layer**
+- Page reference sequence.
+- Current reference index.
+- Memory frame contents.
+- Working-set window.
+- Simulation statistics.
+- Execution history for step navigation.
+
+All simulation data should be maintained in JavaScript. No database is required.
+
+### Architecture Flowchart
+
+```mermaid
+flowchart TD
+    A([Start Application]) --> B[Landing Page]
+    B --> C[Learn OS Concepts]
+    C --> D[Configure Simulation]
+    D --> E[Enter Page Reference String]
+    E --> F[Set Memory Frames and Window Size]
+    F --> G{Validate Inputs}
+    G -->|Invalid| H[Display Error Message]
+    H --> D
+    G -->|Valid| I[Initialize Simulation]
+    I --> J[Read Next Page Reference]
+    J --> K[Update Working Set]
+    K --> L[Check Page in Memory]
+    L --> M{Page Present?}
+    M -->|Yes| N[Record Page Hit]
+    M -->|No| O[Record Page Fault]
+    O --> P{Free Frame Available?}
+    P -->|Yes| Q[Load Page into Free Frame]
+    P -->|No| R[Apply FIFO Replacement]
+    Q --> S[Update Statistics]
+    R --> S
+    N --> S
+    S --> T[Check Memory Pressure]
+    T --> U{More References?}
+    U -->|Yes| J
+    U -->|No| V[Generate Final Results]
+    V --> W[Display Summary and Analysis]
+    W --> X([End])
+```
+
+### Component Interaction Flowchart
+
+```mermaid
+flowchart TD
+    A[User Interface] --> B[Input Validation]
+    B --> C[Simulation Controller]
+    C --> D[Working Set Calculator]
+    C --> E[Page Fault Manager]
+    E --> F[FIFO Page Replacement]
+    C --> G[Thrashing Detector]
+    D --> H[Dashboard Renderer]
+    F --> H
+    G --> H
+    H --> I[Results and Statistics]
+```
+
+---
+
+## 7. USER INTERACTION FLOW
+
+The intended user journey:
+
+1. User opens the application.
+2. User reads the introduction.
+3. User explores the short tutorial.
+4. User opens the simulator.
+5. User enters a page reference string.
+6. User selects memory frame count.
+7. User selects working-set window size.
+8. User clicks Run Simulation.
+9. The application validates the input.
+10. The simulation processes each page reference.
+11. The dashboard updates after each step.
+12. The user observes memory pressure and potential thrashing.
+13. The application displays the final statistics.
+
+---
+
+## 8. DESIGN REQUIREMENTS
+
+Create a polished, modern educational interface inspired by the supplied Banker’s Algorithm Simulator reference website.
+
+### Visual Theme
+
+- Dark navy or near-black background.
+- Purple and violet accent colours.
+- Subtle gradients.
+- Rounded cards.
+- Clean typography.
+- Soft shadows and borders.
+- Smooth transitions.
+- Responsive layout.
+
+### Design Guidelines
+
+- The landing page should look professional and uncluttered.
+- Use clear section headings.
+- Use cards for statistics and memory frames.
+- Use distinct colours for page hits, page faults and memory pressure.
+- Use progress indicators during execution.
+- Keep buttons visually consistent.
+- Make all controls easy to understand.
+
+Avoid excessive animations, unnecessary decorative elements and overcrowded dashboards.
+
+The application must work on desktop screens and remain usable on smaller screens.
+
+---
+
+## 9. TEST CASES
+
+Include at least the following test scenarios.
+
+### Test Case 1: Normal Memory Demand
+
+Page Reference String: 1, 2, 1, 2, 1, 2
+
+Frames: 3
+
+Window Size: 3
+
+Expected: The working set remains small and fits within available memory.
+
+### Test Case 2: Changing Working Set
+
+Page Reference String: 1, 2, 3, 2, 4, 1, 5, 2, 3
+
+Frames: 3
+
+Window Size: 4
+
+Expected: The working set changes as new page references are processed. The dashboard should update its size and contents.
+
+### Test Case 3: Memory Pressure
+
+Page Reference String: 1, 2, 3, 4, 5, 6, 1, 2, 3, 4
+
+Frames: 2
+
+Window Size: 4
+
+Expected: Working-set demand will exceed the available frame count at multiple steps. The simulator should display memory pressure and potentially trigger its educational thrashing warning if the configured persistence threshold is reached.
+
+### Test Case 4: Invalid Input
+
+Enter an empty page reference string or invalid characters.
+
+Expected: The application should display an understandable validation error without crashing.
+
+---
+
+## 10. FUNCTIONAL REQUIREMENTS
+
+The application must:
+
+- Accept user-defined page reference sequences.
+- Accept configurable frame counts.
+- Accept configurable working-set window sizes.
+- Validate all inputs.
+- Execute the Working Set Model calculations correctly.
+- Track page hits and page faults.
+- Implement FIFO page replacement.
+- Detect working-set demand exceeding available frames.
+- Display possible thrashing conditions using the documented heuristic.
+- Support step-by-step execution.
+- Support automatic execution and pause.
+- Support reset.
+- Display final simulation results.
+- Allow users to try different inputs.
+
+## 11. NON-FUNCTIONAL REQUIREMENTS
+
+- Simple and understandable user interface.
+- Fast execution for normal educational input sizes.
+- No internet connection required after the files are available.
+- No database or backend dependency.
+- Compatible with modern Chrome and Edge browsers.
+- Maintainable and well-commented JavaScript.
+- No console errors during normal operation.
+
+## 12. PROJECT FILE STRUCTURE
+
+Organize the project as follows:
+
+```text
+Working-Set-Thrashing-Simulator/
+│
+├── index.html
+├── style.css
+├── script.js
+│
+└── assets/
+    └── images/
+```
+
+Keep HTML, CSS and JavaScript in separate files.
+
+Do not put the entire application into one HTML file.
+
+## 13. DELIVERABLES
+
+The completed project must contain:
+
+1. A functional landing page.
+2. An interactive concept tutorial.
+3. A simulation configuration form.
+4. A working-set calculation engine.
+5. A FIFO page replacement implementation.
+6. A step-by-step simulation dashboard.
+7. Page fault and page hit statistics.
+8. Memory pressure and thrashing visualization.
+9. A final results section.
+10. Input validation and reset functionality.
+11. Responsive styling.
+12. A working project that can be opened locally in a browser.
+
+## 14. DEVELOPMENT INSTRUCTIONS FOR ANTIGRAVITY
+
+Build the complete application according to this PRD.
+
+Important instructions:
+
+- Prioritize correctness of the Working Set Model calculation.
+- Implement real simulation logic, not hardcoded example outputs.
+- Keep the code beginner-friendly and easy to explain in a college viva.
+- Use only HTML, CSS and vanilla JavaScript.
+- Do not introduce unnecessary libraries or frameworks.
+- Ensure every button performs its intended function.
+- Ensure the Next Step and Auto Play controls update the same simulation state correctly.
+- Make Reset restore the original configuration and clear all statistics.
+- Prevent invalid inputs from breaking the application.
+- Test all four test cases before considering the project complete.
+- Verify that page faults, page hits, working-set size and thrashing warnings are calculated dynamically.
+- Add comments explaining the important functions and algorithms.
+- Do not claim that the educational thrashing heuristic is an exact implementation of a production operating system's thrashing detector.
+
+**Final instruction:** Build a complete, polished, interactive and functional educational simulator. Do not stop after creating the landing page or static interface. The actual Working Set Model calculations and step-by-step execution are the most important requirements.
