@@ -46,8 +46,7 @@ const DEFAULT_CONFIG = {
   frameCount: 3,
   windowSize: 4,
   thrashingThreshold: 3,
-  policy: "fifo",
-  playSpeedMs: 800
+  policy: "fifo"
 };
 
 const SCENARIO_PRESETS = {
@@ -128,7 +127,7 @@ function createInitialState(config) {
     lastNarration:
       "Simulation initialized (" +
       POLICY_INFO[config.policy || "fifo"].fullName +
-      "). Click Next Step or Auto Play to process the first page reference.",
+      "). Click Next Step to process the first page reference.",
     refOutcomes: new Array(config.references.length).fill(null),
     traceLog: [],
     history: []
@@ -597,7 +596,7 @@ function calculateFaultRate(faults, processedCount) {
 
 /**
  * Advances a simulation state forward by exactly one page reference step.
- * Used identically by both manual Next Step and Auto Play.
+ * Executed by the manual Next Step control.
  */
 function advanceSimulationStep(prevState) {
   const totalRefs = prevState.config.references.length;
@@ -902,7 +901,6 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", function () {
     // Runtime UI state
     let appState = null;
-    let autoPlayTimerId = null;
     let activeTutorialSlide = 0;
 
     // Cache DOM elements once
@@ -937,10 +935,7 @@ if (typeof document !== "undefined") {
       framesPolicySubtitle: document.getElementById("frames-policy-subtitle"),
       btnPrevStep: document.getElementById("btn-prev-step"),
       btnNextStep: document.getElementById("btn-next-step"),
-      btnAutoPlay: document.getElementById("btn-auto-play"),
-      btnPause: document.getElementById("btn-pause"),
       btnSimReset: document.getElementById("btn-sim-reset"),
-      selectPlaySpeed: document.getElementById("select-play-speed"),
       simStepLabel: document.getElementById("sim-step-label"),
       simProgressPct: document.getElementById("sim-progress-pct"),
       simProgressBar: document.getElementById("sim-progress-bar"),
@@ -1047,41 +1042,6 @@ if (typeof document !== "undefined") {
     });
 
     /* ----------------------------------------------------------------------
-     * Auto Play Management
-     * ---------------------------------------------------------------------- */
-    function stopAutoPlay() {
-      if (autoPlayTimerId !== null) {
-        clearInterval(autoPlayTimerId);
-        autoPlayTimerId = null;
-      }
-    }
-
-    function startAutoPlay() {
-      if (!appState || appState.isComplete || autoPlayTimerId !== null) {
-        return;
-      }
-
-      const delayMs = Number(dom.selectPlaySpeed.value) || DEFAULT_CONFIG.playSpeedMs;
-
-      autoPlayTimerId = setInterval(function () {
-        if (!appState || appState.isComplete) {
-          stopAutoPlay();
-          renderApplication();
-          return;
-        }
-
-        appState = advanceSimulationStep(appState);
-
-        if (appState.isComplete) {
-          stopAutoPlay();
-        }
-        renderApplication();
-      }, delayMs);
-
-      renderApplication();
-    }
-
-    /* ----------------------------------------------------------------------
      * Configuration Helpers & Event Handlers
      * ---------------------------------------------------------------------- */
     function clearValidationErrors() {
@@ -1156,7 +1116,6 @@ if (typeof document !== "undefined") {
     }
 
     function initializeSimulationFromForm(shouldScrollToDashboard) {
-      stopAutoPlay();
       clearValidationErrors();
 
       const validation = parseAndValidateInputs(
@@ -1205,8 +1164,6 @@ if (typeof document !== "undefined") {
 
     // Section 3 Reset: restores original configuration defaults and clears statistics
     dom.btnConfigReset.addEventListener("click", function () {
-      stopAutoPlay();
-      dom.selectPlaySpeed.value = String(DEFAULT_CONFIG.playSpeedMs);
       applyFormValues(DEFAULT_CONFIG, null, false);
       initializeSimulationFromForm(false);
     });
@@ -1233,7 +1190,6 @@ if (typeof document !== "undefined") {
       if (!appState || appState.isComplete) {
         return;
       }
-      stopAutoPlay();
       appState = advanceSimulationStep(appState);
       renderApplication();
     });
@@ -1242,17 +1198,7 @@ if (typeof document !== "undefined") {
       if (!appState || appState.currentStep === 0) {
         return;
       }
-      stopAutoPlay();
       appState = rewindSimulationStep(appState);
-      renderApplication();
-    });
-
-    dom.btnAutoPlay.addEventListener("click", function () {
-      startAutoPlay();
-    });
-
-    dom.btnPause.addEventListener("click", function () {
-      stopAutoPlay();
       renderApplication();
     });
 
@@ -1261,16 +1207,8 @@ if (typeof document !== "undefined") {
       if (!appState) {
         return;
       }
-      stopAutoPlay();
       appState = createInitialState(appState.config);
       renderApplication();
-    });
-
-    dom.selectPlaySpeed.addEventListener("change", function () {
-      if (autoPlayTimerId !== null) {
-        stopAutoPlay();
-        startAutoPlay();
-      }
     });
 
     /* ----------------------------------------------------------------------
@@ -1283,10 +1221,6 @@ if (typeof document !== "undefined") {
       if (!appState || appState.currentStep === 0) {
         pill.classList.add("status-idle");
         pill.textContent = "Ready";
-      } else if (autoPlayTimerId !== null) {
-        pill.classList.add("status-playing");
-        pill.textContent =
-          "Auto Playing (" + appState.currentStep + "/" + appState.config.references.length + ")";
       } else if (appState.isComplete) {
         pill.classList.add("status-complete");
         pill.textContent = "Completed";
@@ -1301,7 +1235,6 @@ if (typeof document !== "undefined") {
       const total = appState.config.references.length;
       const step = appState.currentStep;
       const pct = total === 0 ? 0 : Math.round((step / total) * 100);
-      const isPlaying = autoPlayTimerId !== null;
       const policyMeta = POLICY_INFO[appState.config.policy || "fifo"] || POLICY_INFO.fifo;
 
       dom.simConfigBadges.innerHTML =
@@ -1327,9 +1260,7 @@ if (typeof document !== "undefined") {
       dom.simProgressFill.style.width = pct + "%";
 
       dom.btnPrevStep.disabled = step === 0;
-      dom.btnNextStep.disabled = appState.isComplete || isPlaying;
-      dom.btnAutoPlay.disabled = appState.isComplete || isPlaying;
-      dom.btnPause.disabled = !isPlaying;
+      dom.btnNextStep.disabled = appState.isComplete;
     }
 
     function renderSequenceTrack() {

@@ -100,7 +100,7 @@
             <span class="step-badge">3</span>
             <div>
               <h3>Run the simulation</h3>
-              <p>Step forward, backward, or auto-play while observing frame states and thrashing warnings.</p>
+              <p>Step forward or backward while observing frame states and thrashing warnings.</p>
             </div>
           </article>
         </div>
@@ -493,18 +493,7 @@
             <div class="controls-buttons" role="group" aria-label="Simulation playback controls">
               <button type="button" id="btn-prev-step" class="btn btn-secondary" disabled>&larr; Previous Step</button>
               <button type="button" id="btn-next-step" class="btn btn-primary">Next Step &rarr;</button>
-              <button type="button" id="btn-auto-play" class="btn btn-accent">Auto Play</button>
-              <button type="button" id="btn-pause" class="btn btn-warning" disabled>Pause</button>
               <button type="button" id="btn-sim-reset" class="btn btn-ghost">Reset</button>
-            </div>
-
-            <div class="speed-control">
-              <label for="select-play-speed">Auto Delay:</label>
-              <select id="select-play-speed">
-                <option value="1300">Slow (1.3s)</option>
-                <option value="800" selected>Normal (0.8s)</option>
-                <option value="400">Fast (0.4s)</option>
-              </select>
             </div>
           </div>
 
@@ -539,7 +528,7 @@
 
         <!-- Live Step Narration -->
         <div id="step-narration" class="narration-banner" role="status" aria-live="polite">
-          Click <strong>Next Step</strong> or <strong>Auto Play</strong> to start executing page references.
+          Click <strong>Next Step</strong> to start executing page references.
         </div>
 
         <!-- Main Two-Column Dashboard Grid -->
@@ -647,7 +636,7 @@
           <h3>Simulation Not Completed Yet</h3>
           <p>
             Execute every page reference in the <strong>Interactive Simulation Dashboard</strong> above
-            using <em>Next Step</em> or <em>Auto Play</em> to unlock the final analysis and status verdict.
+            using <em>Next Step</em> to unlock the final analysis and status verdict.
           </p>
           <a href="#simulator" class="btn btn-primary">Return to Dashboard</a>
         </div>
